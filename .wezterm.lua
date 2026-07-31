@@ -58,7 +58,7 @@ config.foreground_text_hsb = {
 
 -- 窗口装饰：显示标题栏和右上角关闭按钮
 config.window_decorations = "TITLE|RESIZE"
--- WezTerm 会在每个窗格的右侧独立显示滚动条；每个窗格各自对应自己的回滚历史。
+-- 原生滚动条位于整个窗口右侧；滚动始终作用于当前聚焦的窗格。
 config.enable_scroll_bar = true
 -- 增大最小滑块高度，便于在三窗格布局中辨识与拖动。
 config.min_scroll_bar_height = "8cell"
@@ -73,6 +73,9 @@ config.keys = {
   { key = "v", mods = "CTRL", action = wezterm.action.PasteFrom("Clipboard") },
   -- 全屏切换
   { key = "F11", action = wezterm.action.ToggleFullScreen },
+  -- 滚动当前聚焦窗格的回滚历史（每个窗格独立保存）
+  { key = "PageUp", mods = "SHIFT", action = wezterm.action.ScrollByPage(-1) },
+  { key = "PageDown", mods = "SHIFT", action = wezterm.action.ScrollByPage(1) },
   -- 拆分窗格：Alt+8 左右分 / Alt+9 上下分（注意：SplitPane 用 Up/Down）
   { key = "8", mods = "ALT", action = wezterm.action.SplitPane { direction = "Right" } },
   { key = "9", mods = "ALT", action = wezterm.action.SplitPane { direction = "Down" } },
