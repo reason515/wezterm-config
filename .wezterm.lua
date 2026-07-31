@@ -5,6 +5,28 @@ local wezterm = require("wezterm")
 
 local config = wezterm.config_builder()
 
+-- Ctrl+C 与右键根据当前窗格是否存在选区执行不同操作。
+local function has_selection(window, pane)
+  return window:get_selection_text_for_pane(pane) ~= ""
+end
+
+local copy_or_interrupt = wezterm.action_callback(function(window, pane)
+  if has_selection(window, pane) then
+    window:perform_action(wezterm.action.CopyTo("Clipboard"), pane)
+  else
+    -- 没有选区时保留终端 Ctrl+C（例如中断正在运行的 pi agent）。
+    window:perform_action(wezterm.action.SendKey { key = "c", mods = "CTRL" }, pane)
+  end
+end)
+
+local copy_or_paste = wezterm.action_callback(function(window, pane)
+  if has_selection(window, pane) then
+    window:perform_action(wezterm.action.CopyTo("Clipboard"), pane)
+  else
+    window:perform_action(wezterm.action.PasteFrom("Clipboard"), pane)
+  end
+end)
+
 -- ── 字体设置 ──────────────────────────────────────
 -- 字体回退链：按顺序查找字形，前面的字体找不到对应字形时自动回退到下一个
 config.font = wezterm.font_with_fallback({
@@ -69,6 +91,8 @@ config.hide_tab_bar_if_only_one_tab = true
 
 -- 快捷键
 config.keys = {
+  -- 有选区时 Ctrl+C 复制；没有选区时将 Ctrl+C 发送给当前进程（中断）。
+  { key = "c", mods = "CTRL", action = copy_or_interrupt },
   -- Ctrl+V 粘贴
   { key = "v", mods = "CTRL", action = wezterm.action.PasteFrom("Clipboard") },
   -- 全屏切换
@@ -93,6 +117,14 @@ config.keys = {
 -- Alt + 滚轮一次滚动 30 行，仅作用于当前窗格的回滚历史。
 -- alt_screen=false 可避免覆盖 vim、less 等全屏程序自身的鼠标行为。
 config.mouse_bindings = {
+  -- 右键：有选区则复制；无选区时粘贴系统剪贴板，模拟 PowerShell 终端习惯。
+  {
+    event = { Down = { streak = 1, button = "Right" } },
+    mods = "NONE",
+    mouse_reporting = false,
+    alt_screen = false,
+    action = copy_or_paste,
+  },
   {
     event = { Down = { streak = 1, button = { WheelUp = 1 } } },
     mods = "ALT",
