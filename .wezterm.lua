@@ -85,7 +85,7 @@ config.keys = {
   { key = "w", mods = "ALT", action = wezterm.action.CloseCurrentPane { confirm = true } },
 }
 
--- ── 启动布局：默认全屏 + 自动三分屏 ─────────────────────
+-- ── 启动布局：窗口模式 + 自动三分屏 ─────────────────────
 -- 布局：左 60%（大窗格）｜右半边上下各 50%
 -- 注意：当前版本 pane:split 只返回【新窗格】；direction=Right 时新窗格在右边
 wezterm.on('gui-startup', function(cmd)
@@ -102,12 +102,7 @@ wezterm.on('gui-startup', function(cmd)
     right:split { direction = 'Bottom', size = 0.5 }
   end
 
-  -- 启动即全屏（等窗口初始化完成再切换，实测更稳定）
-  wezterm.sleep_ms(200)
-  local gui = window:gui_window()
-  if gui and gui.perform_action then
-    gui:perform_action(wezterm.action.ToggleFullScreen, pane)
-  end
+  -- 保持窗口模式，使标题栏及最小化、最大化、关闭按钮可见。
 end)
 
 return config
