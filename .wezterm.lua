@@ -89,6 +89,24 @@ config.keys = {
   { key = "w", mods = "ALT", action = wezterm.action.CloseCurrentPane { confirm = true } },
 }
 
+-- ── 鼠标滚动 ──────────────────────────────────────
+-- Alt + 滚轮一次滚动 10 行，仅作用于当前窗格的回滚历史。
+-- alt_screen=false 可避免覆盖 vim、less 等全屏程序自身的鼠标行为。
+config.mouse_bindings = {
+  {
+    event = { Down = { streak = 1, button = { WheelUp = 1 } } },
+    mods = "ALT",
+    alt_screen = false,
+    action = wezterm.action.ScrollByLine(-10),
+  },
+  {
+    event = { Down = { streak = 1, button = { WheelDown = 1 } } },
+    mods = "ALT",
+    alt_screen = false,
+    action = wezterm.action.ScrollByLine(10),
+  },
+}
+
 -- ── 启动布局：窗口模式 + 自动三分屏 ─────────────────────
 -- 布局：左 60%（大窗格）｜右半边上下各 50%
 -- 注意：当前版本 pane:split 只返回【新窗格】；direction=Right 时新窗格在右边
