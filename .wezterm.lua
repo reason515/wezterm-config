@@ -1,0 +1,113 @@
+-- WezTerm Configuration
+-- 解决中文/日韩字符显示为乱码的问题：在字体回退链中加入 Noto Sans SC（思源黑体简体）
+
+local wezterm = require("wezterm")
+
+local config = wezterm.config_builder()
+
+-- ── 字体设置 ──────────────────────────────────────
+-- 字体回退链：按顺序查找字形，前面的字体找不到对应字形时自动回退到下一个
+config.font = wezterm.font_with_fallback({
+  "JetBrains Mono",        -- 主字体：英文/代码
+  "Noto Sans SC",          -- 中日韩(CJK)回退：简体中文 → 也覆盖日文/韩文基础字
+  "Symbols Nerd Font Mono", -- 图标字体：Nerd Font 符号
+  "Noto Color Emoji",      -- Emoji 回退
+})
+
+-- 字体大小
+config.font_size = 11.0
+config.line_height = 0.85
+
+-- 中文字体通常比英文宽，自动调整宽字符的 cell 宽度
+config.warn_about_missing_glyphs = false
+
+-- ── 默认代理（启动时注入所有子进程环境）──────────────
+config.set_environment_variables = {
+  HTTP_PROXY  = "http://127.0.0.1:7897",
+  HTTPS_PROXY = "http://127.0.0.1:7897",
+  ALL_PROXY   = "http://127.0.0.1:7897",
+}
+
+-- ── 常用设置 ──────────────────────────────────────
+-- 初始窗口大小 (列数 × 行数)
+config.initial_cols = 130
+config.initial_rows = 36
+
+-- 默认启动目录
+config.default_cwd = "d:\\code"
+
+-- 颜色方案
+config.color_scheme = "Molokai"
+
+-- 注意：本版本 config.colors 是“整体替换”调色板，只设 scrollbar_thumb 一个键
+-- 会把 Molokai 全部冲掉（实测背景变白）。因此先取完整 Molokai 调色板，
+-- 再覆盖滚动条缩略块颜色，最后整体赋值。
+local molokai_palette = wezterm.color.get_builtin_schemes()["Molokai"]
+molokai_palette.scrollbar_thumb = "#a0a8cc"  -- 亮色缩略块，深底上清晰可见
+config.colors = molokai_palette
+
+-- 窗口不透明度 (1.0 = 完全不透明)
+config.window_background_opacity = 1.0
+
+-- 提升对比度：适当调亮前景文字
+config.foreground_text_hsb = {
+  hue = 1.0,
+  saturation = 1.0,
+  brightness = 1.1,
+}
+
+-- 窗口装饰：显示标题栏和右上角关闭按钮
+config.window_decorations = "TITLE|RESIZE"
+-- 显示右侧滚动条（三个窗格都生效）
+config.enable_scroll_bar = true
+config.min_scroll_bar_height = "4cell"
+
+-- Tab 栏样式
+config.use_fancy_tab_bar = true
+config.hide_tab_bar_if_only_one_tab = true
+
+-- 快捷键
+config.keys = {
+  -- Ctrl+V 粘贴
+  { key = "v", mods = "CTRL", action = wezterm.action.PasteFrom("Clipboard") },
+  -- 全屏切换
+  { key = "F11", action = wezterm.action.ToggleFullScreen },
+  -- 拆分窗格：Alt+8 左右分 / Alt+9 上下分（注意：SplitPane 用 Up/Down）
+  { key = "8", mods = "ALT", action = wezterm.action.SplitPane { direction = "Right" } },
+  { key = "9", mods = "ALT", action = wezterm.action.SplitPane { direction = "Down" } },
+  -- 窗格间切换焦点
+  { key = "LeftArrow",  mods = "ALT", action = wezterm.action.ActivatePaneDirection "Left" },
+  { key = "RightArrow", mods = "ALT", action = wezterm.action.ActivatePaneDirection "Right" },
+  { key = "UpArrow",    mods = "ALT", action = wezterm.action.ActivatePaneDirection "Up" },
+  { key = "DownArrow",  mods = "ALT", action = wezterm.action.ActivatePaneDirection "Down" },
+  -- Alt+Z 临时放大当前窗格 / Alt+W 关闭当前窗格
+  { key = "z", mods = "ALT", action = wezterm.action.TogglePaneZoomState },
+  { key = "w", mods = "ALT", action = wezterm.action.CloseCurrentPane { confirm = true } },
+}
+
+-- ── 启动布局：默认全屏 + 自动三分屏 ─────────────────────
+-- 布局：左 60%（大窗格）｜右半边上下各 50%
+-- 注意：当前版本 pane:split 只返回【新窗格】；direction=Right 时新窗格在右边
+wezterm.on('gui-startup', function(cmd)
+  local tab, pane, window = wezterm.mux.spawn_window(cmd or {})
+  if not (pane and window) then
+    wezterm.log_error('gui-startup: spawn_window 失败')
+    return
+  end
+
+  -- 右半边占 40% 宽（左边留 60%，更大）
+  local right = pane:split { direction = 'Right', size = 0.4 }
+  -- 右半边再上下对半
+  if right then
+    right:split { direction = 'Bottom', size = 0.5 }
+  end
+
+  -- 启动即全屏（等窗口初始化完成再切换，实测更稳定）
+  wezterm.sleep_ms(200)
+  local gui = window:gui_window()
+  if gui and gui.perform_action then
+    gui:perform_action(wezterm.action.ToggleFullScreen, pane)
+  end
+end)
+
+return config
