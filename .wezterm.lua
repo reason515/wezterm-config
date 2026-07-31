@@ -43,7 +43,7 @@ config.color_scheme = "Molokai"
 -- 会把 Molokai 全部冲掉（实测背景变白）。因此先取完整 Molokai 调色板，
 -- 再覆盖滚动条缩略块颜色，最后整体赋值。
 local molokai_palette = wezterm.color.get_builtin_schemes()["Molokai"]
-molokai_palette.scrollbar_thumb = "#a0a8cc"  -- 亮色缩略块，深底上清晰可见
+molokai_palette.scrollbar_thumb = "#d7e3ff"  -- 高对比度亮色缩略块，深底上清晰可见
 config.colors = molokai_palette
 
 -- 窗口不透明度 (1.0 = 完全不透明)
@@ -58,9 +58,10 @@ config.foreground_text_hsb = {
 
 -- 窗口装饰：显示标题栏和右上角关闭按钮
 config.window_decorations = "TITLE|RESIZE"
--- 显示右侧滚动条（三个窗格都生效）
+-- WezTerm 会在每个窗格的右侧独立显示滚动条；每个窗格各自对应自己的回滚历史。
 config.enable_scroll_bar = true
-config.min_scroll_bar_height = "4cell"
+-- 增大最小滑块高度，便于在三窗格布局中辨识与拖动。
+config.min_scroll_bar_height = "8cell"
 
 -- Tab 栏样式
 config.use_fancy_tab_bar = true
