@@ -90,20 +90,20 @@ config.keys = {
 }
 
 -- ── 鼠标滚动 ──────────────────────────────────────
--- Alt + 滚轮一次滚动 10 行，仅作用于当前窗格的回滚历史。
+-- Alt + 滚轮一次滚动 30 行，仅作用于当前窗格的回滚历史。
 -- alt_screen=false 可避免覆盖 vim、less 等全屏程序自身的鼠标行为。
 config.mouse_bindings = {
   {
     event = { Down = { streak = 1, button = { WheelUp = 1 } } },
     mods = "ALT",
     alt_screen = false,
-    action = wezterm.action.ScrollByLine(-10),
+    action = wezterm.action.ScrollByLine(-30),
   },
   {
     event = { Down = { streak = 1, button = { WheelDown = 1 } } },
     mods = "ALT",
     alt_screen = false,
-    action = wezterm.action.ScrollByLine(10),
+    action = wezterm.action.ScrollByLine(30),
   },
 }
 
