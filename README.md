@@ -9,6 +9,7 @@
   - Molokai 配色、窗口与滚动条设置
   - 常用快捷键及默认三窗格启动布局
   - 默认工作目录 `D:\code`
+  - 代理开关：`Ctrl+Shift+P` 一键切换代理环境变量（默认关闭，状态记忆在 `~/.wezterm-proxy-state`）
 
 ## 使用方法
 
@@ -22,7 +23,10 @@ Copy-Item .\.wezterm.lua $HOME\.wezterm.lua -Force
 
 ## 注意事项
 
-当前配置会为所有启动的子进程注入本机代理地址 `http://127.0.0.1:7897`。如本机代理端口不同或不需要代理，请修改 `.wezterm.lua` 中的 `set_environment_variables` 配置。
+- 代理环境变量（`HTTP_PROXY` / `HTTPS_PROXY` / `ALL_PROXY`，指向 `http://127.0.0.1:7897`）默认**不注入**；按 `Ctrl+Shift+P` 开启/关闭。
+  - 切换仅影响新启动的进程；已开的 shell 会由配置注入一条命令即时更新（仅当前台是常见 shell 时）。
+  - 开关状态保存在 `~/.wezterm-proxy-state`（不在仓库中），重启后保持上次状态。
+- 如本机代理端口不同，请修改 `.wezterm.lua` 中的 `PROXY_URL`。
 
 ## 维护
 
