@@ -1,0 +1,7 @@
+# Dotfiles 仓库：白名单模式 —— 默认忽略所有文件，只跟踪显式列出的点文件
+# 这样即使误执行 git add . 也不会把 .pi（含 API Key）、.ssh 等敏感目录提交上去
+*
+
+# 显式跟踪的配置文件
+!.gitignore
+!.wezterm.lua
